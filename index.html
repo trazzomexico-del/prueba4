@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <title>Sin Título 4</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" id="metaViewport" content="user-scalable=no, initial-scale=1, width=device-width, viewport-fit=cover" data-tdv-general-scale="0.5"/>
+    <meta name="apple-mobile-web-app-capable" content="yes"/>
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <script src="lib/tdvplayer.js?v=1778931189220"></script>
+    <link rel="preload" href="locale/es.txt?v=1778931189220" as="fetch" crossorigin="anonymous"/>
+	<link rel="preload" href="script.js?v=1778931189220" as="script"/>
+	<link rel="preload" href="media/panorama_0F1F8CEF_1EB1_A66A_41A5_71F94F88735E_0/l/3/0_0.webp?v=1778931189220" as="image"/>
+	<link rel="preload" href="media/panorama_0F1F8CEF_1EB1_A66A_41A5_71F94F88735E_0/r/3/0_0.webp?v=1778931189220" as="image"/>
+	<link rel="preload" href="media/panorama_0F1F8CEF_1EB1_A66A_41A5_71F94F88735E_0/d/3/0_0.webp?v=1778931189220" as="image"/>
+	<link rel="preload" href="media/panorama_0F1F8CEF_1EB1_A66A_41A5_71F94F88735E_0/f/3/0_0.webp?v=1778931189220" as="image"/>
+	<link rel="preload" href="media/panorama_0F1F8CEF_1EB1_A66A_41A5_71F94F88735E_0/b/3/0_0.webp?v=1778931189220" as="image"/>
+	<meta name="description" content="Virtual Tour"/>
+	<meta name="theme-color" content="#FFFFFF"/>
+    <script src="script.js?v=1778931189220"></script>
+    <style type="text/css">
+        html, body { height:100%; width:100%; height:100vh; width:100vw; margin:0; padding:0; overflow:hidden; }
+        .fill-viewport { position:fixed; top:0; left:0; right:0; bottom:0; padding:0; margin:0; overflow: hidden; }
+        .fill-viewport.landscape-left { left: env(safe-area-inset-left); }
+		.fill-viewport.landscape-right { right: env(safe-area-inset-right); }
+        #viewer { z-index:1; }
+        #preloadContainer { z-index:2; opacity:0; background-color:rgba(255,255,255,1); transition: opacity 0.5s; -webkit-transition: opacity 0.5s; -moz-transition: opacity 0.5s; -o-transition: opacity 0.5s;}
+    </style>
+    <link rel="stylesheet" href="fonts.css?v=1778931189220">
+</head>
+<body>
+    <div id="preloadContainer" class="fill-viewport"><div style="z-index: 4; position: absolute; overflow: hidden; left: 0%; top: 50%; width: 100.00%; height: 10.00%" ><div style="text-align:left; color:#000; "><DIV STYLE="text-align:center;font-size:1.6666666666666663vmin;"><SPAN STYLE="display:inline-block; letter-spacing:0vmin; white-space:pre-wrap;color:#777777;font-size:1.67vmin;font-family:Arial, Helvetica, sans-serif;">Loading virtual tour. Please wait...</SPAN></DIV></div></div></div>
+    <div id="viewer" class="fill-viewport"></div>
+<script>
+// REEMPLAZA CON TU ENLACE .CSV DE GOOGLE SHEETS
+const URL_GOOGLE_SHEETS = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRMFcvojrlaDKN4s8ZVL07tjKIp4OUN_zvpXMbTtBXm_IhP4hYzsRcXpqGkAIQEhQgOmYn2b3PnVjR7/pub?output=csv";
+
+window.addEventListener("3dvista_loaded", function() {
+    fetch(URL_GOOGLE_SHEETS)
+    .then(response => response.text())
+    .then(csvText => {
+        let filas = csvText.split("\n");
+        let mapeo_lotes = {};
+        
+        filas.forEach(fila => {
+            let columnas = fila.split(",");
+            if(columnas.length >= 2) {
+                let nombre = columnas[0].trim();
+                let estado = columnas[1].trim().toLowerCase();
+                mapeo_lotes[nombre] = estado;
+            }
+        });
+
+        // Esperamos a que cargue el recorrido
+        setTimeout(() => {
+            if (window.pano && window.pano.getHotspot) {
+                for (let nombreLote in mapeo_lotes) {
+                    let estado = mapeo_lotes[nombreLote];
+                    
+                    // Buscamos el hotspot del panorama por su nombre
+                    let hotspot = window.pano.getHotspot(nombreLote);
+                    
+                    if (hotspot) {
+                        if (estado === "vendido") {
+                            // Cambiamos el color de relleno y línea a ROJO de forma interna
+                            hotspot.set("fillColor", "#FF0000");
+                            hotspot.set("lineColor", "#FF0000");
+                        } else {
+                            // Si está disponible, nos aseguramos de que se quede en VERDE
+                            hotspot.set("fillColor", "#00FF00");
+                            hotspot.set("lineColor", "#00FF00");
+                        }
+                    }
+                }
+            }
+        }, 2000); // 2 segundos para dar estabilidad al mapa
+    })
+    .catch(error => console.error('Error al conectar con Google Sheets:', error));
+});
+</script>
+</body>
+</html>
